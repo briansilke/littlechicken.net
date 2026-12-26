@@ -1,0 +1,24 @@
+---
+// A game's three pages, in the same order everywhere. On the game's own
+// page it leaves out the link to itself.
+interface Props {
+  slug: string;
+  name: string;
+  onGamePage?: boolean;
+}
+const { slug, name, onGamePage = false } = Astro.props;
+---
+
+<ul class="game-links" aria-label={`${name} pages`}>
+  {!onGamePage && (
+    <li>
+      <a href={`/${slug}/`}>About {name}</a>
+    </li>
+  )}
+  <li>
+    <a href={`/${slug}/support/`}>Support</a>
+  </li>
+  <li>
+    <a href={`/${slug}/privacy/`}>Privacy policy</a>
+  </li>
+</ul>

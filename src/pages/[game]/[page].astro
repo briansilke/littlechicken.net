@@ -1,0 +1,60 @@
+---
+import {
+  getCollection,
+  getEntry,
+  render,
+  type CollectionEntry,
+} from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { site, formatDate } from "../../data/site";
+
+// A game's privacy policy or support page, from its folder's privacy.md or
+// support.md.
+export async function getStaticPaths() {
+  const pages = await getCollection("gamePages");
+  return Promise.all(
+    pages.map(async (page) => {
+      const [slug, kind] = page.id.split("/");
+      const game = await getEntry("games", slug);
+      if (!game) throw new Error(`${page.id} has no game ${slug}`);
+      return { params: { game: slug, page: kind }, props: { page, game } };
+    }),
+  );
+}
+
+interface Props {
+  page: CollectionEntry<"gamePages">;
+  game: CollectionEntry<"games">;
+}
+
+const { page, game } = Astro.props;
+const { Content } = await render(page);
+const { title, description, updated } = page.data;
+const crumb = Astro.params.page === "privacy" ? "Privacy policy" : "Support";
+---
+
+<Base title={title} description={description}>
+  <nav class="breadcrumbs" aria-label="Breadcrumbs">
+    <ol>
+      <li>
+        <a href="/">{site.name}</a>
+      </li>
+      <li>
+        <a href={`/${game.id}/`}>{game.data.name}</a>
+      </li>
+      <li>
+        <span aria-current="page">{crumb}</span>
+      </li>
+    </ol>
+  </nav>
+  <article class="prose">
+    <h1>{title}</h1>
+    <p class="updated">
+      Last updated{" "}
+      <time datetime={updated.toISOString().slice(0, 10)}>
+        {formatDate(updated)}
+      </time>
+    </p>
+    <Content />
+  </article>
+</Base>

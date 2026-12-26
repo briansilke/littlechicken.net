@@ -1,0 +1,35 @@
+---
+// Little Chicken's mark: a round chick in the flat, friendly style of the
+// games' animals. Decorative wherever it stands beside the name.
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 48, class: className } = Astro.props;
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 64 64"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle cx="25" cy="13" r="5.5" fill="#D9443A"></circle>
+  <circle cx="32" cy="10" r="6" fill="#D9443A"></circle>
+  <circle cx="39" cy="13" r="5.5" fill="#D9443A"></circle>
+  <circle cx="32" cy="37" r="23" fill="#F6C343"></circle>
+  <path d="M14 46 a23 23 0 0 0 36 0 a26 20 0 0 1 -36 0 z" fill="#E3A92A"></path>
+  <circle cx="23.5" cy="33" r="3.2" fill="#3B3530"></circle>
+  <circle cx="40.5" cy="33" r="3.2" fill="#3B3530"></circle>
+  <circle cx="18.5" cy="41" r="3.4" fill="#F29C9C" opacity="0.75"></circle>
+  <circle cx="45.5" cy="41" r="3.4" fill="#F29C9C" opacity="0.75"></circle>
+  <path
+    d="M26.5 39 h11 l-5.5 7.5 z"
+    fill="#EE8A2B"
+    stroke="#EE8A2B"
+    stroke-linejoin="round"
+    stroke-width="2"
+  ></path>
+</svg>

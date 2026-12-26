@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+// Where to get a game: its App Store link once it's out, until then a note
+// that it's coming.
+interface Props {
+  game: CollectionEntry<"games">;
+}
+const { game } = Astro.props;
+const { status, appStoreUrl, name } = game.data;
+---
+
+{status === "available" && appStoreUrl ? (
+  <a class="status" href={appStoreUrl}>
+    Get {name} on the App Store
+  </a>
+) : (
+  <span class="status">Coming soon to the App Store</span>
+)}

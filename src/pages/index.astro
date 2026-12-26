@@ -1,0 +1,102 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import GameStatus from "../components/GameStatus.astro";
+import GameLinks from "../components/GameLinks.astro";
+import { site } from "../data/site";
+
+const games = (await getCollection("games")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Base description={site.description}>
+  <section class="intro">
+    <h1>Small, friendly puzzle games</h1>
+    <p class="lead">
+      Little Chicken makes puzzle games for iPhone and iPad that are easy to
+      pick up and fair to the last level. Made in Australia by Brian Silke.
+    </p>
+  </section>
+
+  <section aria-labelledby="games-heading">
+    <h2 id="games-heading">Games</h2>
+    <ul class="games">
+      {games.map((game) => (
+        <li class="game-card">
+          <Image
+            src={game.data.icon}
+            alt=""
+            width={96}
+            height={96}
+            densities={[1, 2]}
+            class="game-icon"
+          />
+          <div>
+            <h3>
+              <a href={`/${game.id}/`}>{game.data.name}</a>
+            </h3>
+            <p>{game.data.tagline}</p>
+            <GameStatus game={game} />
+            <GameLinks slug={game.id} name={game.data.name} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding: 1.5rem 0 0.5rem;
+  }
+
+  .games {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .game-card {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .game-card h3 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .game-card h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .game-card h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .game-card p {
+    margin: 0.25rem 0 0.75rem;
+  }
+
+  .game-icon {
+    flex: none;
+    width: 96px;
+    height: 96px;
+  }
+
+  @media (max-width: 30rem) {
+    .game-card {
+      flex-direction: column;
+    }
+  }
+</style>

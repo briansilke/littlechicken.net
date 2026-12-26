@@ -1,0 +1,121 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import GameStatus from "../../components/GameStatus.astro";
+import GameLinks from "../../components/GameLinks.astro";
+
+export async function getStaticPaths() {
+  const games = await getCollection("games");
+  return games.map((game) => ({ params: { game: game.id }, props: { game } }));
+}
+
+interface Props {
+  game: CollectionEntry<"games">;
+}
+
+const { game } = Astro.props;
+const { Content } = await render(game);
+const { name, tagline, platforms, icon, screenshots, supportEmail } = game.data;
+---
+
+<Base title={name} description={`${name}: ${tagline}`}>
+  <div class="game-head">
+    <Image
+      src={icon}
+      alt=""
+      width={128}
+      height={128}
+      densities={[1, 2]}
+      class="game-icon"
+    />
+    <div>
+      <h1>{name}</h1>
+      <p class="lead">{tagline}</p>
+      <p class="platforms">For {platforms}</p>
+      <GameStatus game={game} />
+    </div>
+  </div>
+
+  <div class="game-body">
+    <div class="prose">
+      <Content />
+    </div>
+    <div class="screenshots">
+      {screenshots.map((shot) => (
+        <Image
+          src={shot.src}
+          alt={shot.alt}
+          widths={[300, 600, 900]}
+          sizes="(max-width: 48rem) 70vw, 300px"
+          class="screenshot"
+        />
+      ))}
+    </div>
+  </div>
+
+  <section class="prose" aria-labelledby="help-heading">
+    <h2 id="help-heading">Help and privacy</h2>
+    <p>
+      Questions or ideas? Email{" "}
+      <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+    </p>
+    <GameLinks slug={game.id} name={name} onGamePage />
+  </section>
+</Base>
+
+<style>
+  .game-head {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    margin-top: 1rem;
+  }
+
+  .game-head .lead {
+    margin: 0;
+  }
+
+  .platforms {
+    margin: 0.25rem 0 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .game-icon {
+    flex: none;
+    width: 128px;
+    height: 128px;
+  }
+
+  .game-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 2.5rem;
+    align-items: start;
+    margin-top: 1rem;
+  }
+
+  .screenshot {
+    display: block;
+    width: 100%;
+    border-radius: 28px;
+    border: 6px solid var(--ink);
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 48rem) {
+    .game-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .game-body {
+      grid-template-columns: 1fr;
+    }
+
+    .screenshots {
+      max-width: 70vw;
+      margin: 0 auto;
+    }
+  }
+</style>
