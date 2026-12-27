@@ -1,0 +1,38 @@
+---
+// What Logic Farm's page adds to a game's page: a puzzle to try, and its
+// animals and their rules.
+import AnimalCards from "./AnimalCards.astro";
+import FarmPuzzle from "./FarmPuzzle.astro";
+import Hill from "../Hill.astro";
+---
+
+<section id="try" class="band try" aria-labelledby="try-heading">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="try-heading">Try a puzzle</h2>
+      <p class="lead">
+        Five animals, one solution, no guessing. Smiling animals are happy where
+        they are.
+      </p>
+    </div>
+    <FarmPuzzle />
+  </div>
+  <Hill color="var(--cream)" flip />
+</section>
+
+<section class="band" aria-labelledby="animals-heading">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="animals-heading">The animals</h2>
+      <p class="lead">Turn over a card to see what each one wants.</p>
+    </div>
+    <AnimalCards />
+  </div>
+  <Hill color="#e4f3d0" />
+</section>
+
+<style>
+  .try {
+    background: linear-gradient(var(--sky), #a9d8f3);
+  }
+</style>

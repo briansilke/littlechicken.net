@@ -2,8 +2,15 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
-import GameStatus from "../../components/GameStatus.astro";
+import Clouds from "../../components/Clouds.astro";
 import GameLinks from "../../components/GameLinks.astro";
+import GameStatus from "../../components/GameStatus.astro";
+import Hill from "../../components/Hill.astro";
+import LogicFarmShow from "../../components/logic-farm/LogicFarmShow.astro";
+import MotionToggle from "../../components/MotionToggle.astro";
+import Phone from "../../components/Phone.astro";
+import ScreenShow from "../../components/ScreenShow.astro";
+import logicFarmLogo from "../../assets/farm/heading.webp";
 
 export async function getStaticPaths() {
   const games = await getCollection("games");
@@ -14,108 +21,308 @@ interface Props {
   game: CollectionEntry<"games">;
 }
 
+// What only one game's page has, by its slug: its logo in place of its name
+// in type, and sections of its own.
+const extras: Record<
+  string,
+  { logo: ImageMetadata; Show: typeof LogicFarmShow }
+> = { "logic-farm": { logo: logicFarmLogo, Show: LogicFarmShow } };
+
 const { game } = Astro.props;
 const { Content } = await render(game);
-const { name, tagline, platforms, icon, screenshots, supportEmail } = game.data;
+const { name, tagline, platforms, icon, screenshots, features, supportEmail } =
+  game.data;
+const extra = extras[game.id];
 ---
 
-<Base title={name} description={`${name}: ${tagline}`}>
-  <div class="game-head">
-    <Image
-      src={icon}
-      alt=""
-      width={128}
-      height={128}
-      densities={[1, 2]}
-      class="game-icon"
-    />
-    <div>
-      <h1>{name}</h1>
-      <p class="lead">{tagline}</p>
-      <p class="platforms">For {platforms}</p>
-      <GameStatus game={game} />
+<Base title={name} description={`${name}: ${tagline}`} wide>
+  <section class="hero">
+    <Clouds />
+    <MotionToggle />
+    <div class="wrap split">
+      <div class="words">
+        {extra ? (
+          <h1>
+            <Image
+              src={extra.logo}
+              alt={name}
+              widths={[480, 960, 1440]}
+              sizes="(max-width: 60rem) 90vw, 560px"
+              loading="eager"
+            />
+          </h1>
+        ) : (
+          <h1>{name}</h1>
+        )}
+        <p class="lead">{tagline}</p>
+        <p class="get">
+          <GameStatus game={game} />
+          <span>For {platforms}</span>
+        </p>
+        {extra && (
+          <a class="button" href="#try">
+            Try a puzzle
+          </a>
+        )}
+      </div>
+      <div class="stage" data-tilt="7">
+        <div class="phones" aria-hidden="true">
+          {screenshots.slice(0, 3).map((shot) => (
+            <Phone src={shot.src} alt="" eager />
+          ))}
+        </div>
+      </div>
     </div>
-  </div>
+    <Hill color="var(--sky)" />
+  </section>
 
-  <div class="game-body">
-    <div class="prose">
-      <Content />
-    </div>
-    <div class="screenshots">
-      {screenshots.map((shot) => (
-        <Image
-          src={shot.src}
-          alt={shot.alt}
-          widths={[300, 600, 900]}
-          sizes="(max-width: 48rem) 70vw, 300px"
-          class="screenshot"
-        />
-      ))}
-    </div>
-  </div>
+  {extra && <extra.Show />}
 
-  <section class="prose" aria-labelledby="help-heading">
-    <h2 id="help-heading">Help and privacy</h2>
-    <p>
-      Questions or ideas? Email{" "}
-      <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
-    </p>
-    <GameLinks slug={game.id} name={name} onGamePage />
+  <section class="band screens" aria-labelledby="screens-heading">
+    <div class="wrap intro">
+      <h2 id="screens-heading">A look around</h2>
+    </div>
+    <ScreenShow name={name} screens={screenshots} />
+    <Hill color="var(--cream)" flip />
+  </section>
+
+  <section class="band wrap" aria-labelledby="about-heading">
+    <div class="about">
+      <div class="prose">
+        <h2 id="about-heading">About the game</h2>
+        <Content />
+      </div>
+      <ul class="features">
+        {features.map(({ title, text }) => (
+          <li class="rise">
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="help rise">
+      <Image src={icon} alt="" width={96} height={96} densities={[1, 2]} />
+      <div>
+        <h2>Help and privacy</h2>
+        <p>
+          Questions or ideas? Email{" "}
+          <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+        </p>
+        <GameLinks slug={game.id} name={name} onGamePage />
+      </div>
+    </div>
   </section>
 </Base>
 
+<script>
+  import "../../scripts/tilt";
+</script>
+
 <style>
-  .game-head {
-    display: flex;
-    gap: 1.5rem;
-    align-items: center;
-    margin-top: 1rem;
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 6.5rem 0 clamp(4rem, 9vw, 8rem);
+    background: linear-gradient(var(--sky-top), #a9d8f3);
+    --clouds-bottom: 38%;
   }
 
-  .game-head .lead {
+  .split {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+    color: var(--brown);
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+
+  .words > * {
     margin: 0;
   }
 
-  .platforms {
-    margin: 0.25rem 0 0.75rem;
-    color: var(--ink-soft);
+  h1 {
+    max-width: 35rem;
   }
 
-  .game-icon {
-    flex: none;
-    width: 128px;
-    height: 128px;
-  }
-
-  .game-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 2.5rem;
-    align-items: start;
-    margin-top: 1rem;
-  }
-
-  .screenshot {
+  h1 img {
     display: block;
-    width: 100%;
-    border-radius: 28px;
-    border: 6px solid var(--ink);
-    margin-top: 1.5rem;
   }
 
-  @media (max-width: 48rem) {
-    .game-head {
+  .words .lead {
+    font-weight: 700;
+  }
+
+  .get {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    font-weight: 700;
+  }
+
+  .stage {
+    perspective: 1300px;
+  }
+
+  .phones {
+    display: grid;
+    justify-items: center;
+    padding-block: 1.5rem;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease-out;
+  }
+
+  .phones > :global(*) {
+    grid-area: 1 / 1;
+    width: min(48%, 16.5rem);
+  }
+
+  .phones > :global(:nth-child(1)) {
+    transform: translateZ(50px);
+    z-index: 1;
+  }
+
+  .phones > :global(:nth-child(2)) {
+    transform: translateX(-58%) rotate(-9deg) scale(0.9);
+  }
+
+  .phones > :global(:nth-child(3)) {
+    transform: translateX(58%) rotate(9deg) scale(0.9);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .phones > :global(:nth-child(2)),
+    .phones > :global(:nth-child(3)) {
+      animation: fan 0.9s 0.15s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+    }
+  }
+
+  @keyframes fan {
+    from {
+      transform: scale(0.9);
+    }
+  }
+
+  .screens {
+    background: linear-gradient(#e4f3d0, #cbe8ad);
+  }
+
+  .screens .intro {
+    margin-bottom: 0.5rem;
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .about .prose h2 {
+    margin-top: 0;
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+  }
+
+  .features {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .features li {
+    grid-column: span 3;
+    padding: 1.5rem;
+    border-radius: 1.75rem;
+    background: #dff0cf;
+    transition: translate 0.25s;
+  }
+
+  .features li:hover {
+    translate: 0 -5px;
+  }
+
+  .features li:first-child {
+    grid-column: span 6;
+    background: var(--yellow);
+    color: var(--brown);
+  }
+
+  .features li:first-child h3 {
+    font-size: clamp(2.6rem, 2rem + 3vw, 4.4rem);
+  }
+
+  .features li:nth-child(3n) {
+    background: var(--sky);
+  }
+
+  .features li:nth-child(4) {
+    background: #fbdbe1;
+  }
+
+  .features p {
+    margin: 0;
+  }
+
+  .help {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: clamp(3rem, 7vw, 5rem);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: 2rem;
+    background: #fff;
+    box-shadow: 0 24px 50px -34px rgb(74 44 16 / 0.5);
+  }
+
+  .help img {
+    flex: none;
+  }
+
+  .help h2 {
+    font-size: 1.6rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .help p {
+    margin: 0 0 0.3rem;
+  }
+
+  @media (max-width: 56rem) {
+    .split,
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .words {
+      align-items: center;
+      text-align: center;
+    }
+
+    .get {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .features li {
+      grid-column: span 6;
+    }
+
+    .help {
       flex-direction: column;
       align-items: flex-start;
-    }
-
-    .game-body {
-      grid-template-columns: 1fr;
-    }
-
-    .screenshots {
-      max-width: 70vw;
-      margin: 0 auto;
     }
   }
 </style>

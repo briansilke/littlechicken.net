@@ -1,0 +1,52 @@
+---
+import { Image } from "astro:assets";
+
+// A screen of a game in a drawn phone.
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  eager?: boolean;
+}
+const { src, alt, eager = false } = Astro.props;
+---
+
+<div class="phone">
+  <Image
+    src={src}
+    alt={alt}
+    widths={[300, 600, 900]}
+    sizes="(max-width: 48rem) 65vw, 290px"
+    loading={eager ? "eager" : "lazy"}
+  />
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    padding: 3.2%;
+    border-radius: 15% / 7.2%;
+    background: linear-gradient(145deg, #5b524a, #1f1a16 30% 70%, #4a423b);
+    box-shadow:
+      0 1px 2px rgb(32 24 16 / 0.5),
+      0 24px 48px -12px rgb(32 48 72 / 0.45);
+  }
+
+  .phone::before {
+    content: "";
+    position: absolute;
+    top: 3%;
+    left: 50%;
+    width: 28%;
+    height: 3.3%;
+    translate: -50% 0;
+    border-radius: 99px;
+    background: #14100d;
+    z-index: 1;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    border-radius: 12.5% / 5.8%;
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+// Pauses and plays the page's motion (WCAG 2.2.2). Hidden without scripts,
+// when only the clouds move, and with Reduce Motion, when nothing does.
+---
+
+<motion-toggle>
+  <button type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+      <path class="play" d="M8 5l11 7-11 7z"></path>
+    </svg>
+    <span>Pause motion</span>
+  </button>
+</motion-toggle>
+
+<style>
+  motion-toggle {
+    position: absolute;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(clamp(36px, 6vw, 90px) + 0.2rem);
+    z-index: 3;
+  }
+
+  motion-toggle:not(:defined) {
+    display: none;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.72);
+    color: var(--brown);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  button:hover {
+    background: #fff;
+  }
+
+  span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  path {
+    fill: currentColor;
+  }
+
+  .play,
+  [aria-pressed="true"] .pause {
+    display: none;
+  }
+
+  [aria-pressed="true"] .play {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    motion-toggle {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { setStill } from "../scripts/motion";
+
+  customElements.define(
+    "motion-toggle",
+    class extends HTMLElement {
+      connectedCallback() {
+        const button = this.querySelector("button")!;
+        button.onclick = () => {
+          const still = button.getAttribute("aria-pressed") !== "true";
+          button.setAttribute("aria-pressed", String(still));
+          setStill(still);
+        };
+      }
+    },
+  );
+</script>

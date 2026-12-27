@@ -1,0 +1,501 @@
+---
+// <farm-puzzle>: a small puzzle to play in the page, by the game's rules.
+import { Image } from "astro:assets";
+import board from "../../assets/farm/board.webp";
+import {
+  canStand,
+  columnClues,
+  ground,
+  rowClues,
+  size,
+  tray,
+} from "../../data/puzzle";
+
+const heads = import.meta.glob<{ default: ImageMetadata }>(
+  "../../assets/farm/head-*.webp",
+  { eager: true },
+);
+const style = tray
+  .map(
+    ({ id }) =>
+      `--${id}:url(${heads[`../../assets/farm/head-${id}.webp`].default.src})`,
+  )
+  .join(";");
+---
+
+<farm-puzzle style={style}>
+  <div class="play">
+    <div class="board">
+      <Image src={board} alt="" widths={[520, 1040]} sizes="480px" />
+      {columnClues.map((clue, i) => (
+        <span class="clue" data-column={i} style={`--c:${i};--r:-1`}>
+          {clue}
+        </span>
+      ))}
+      {rowClues.map((clue, i) => (
+        <span class="clue" data-row={i} style={`--c:-1;--r:${i}`}>
+          {clue}
+        </span>
+      ))}
+      <div class="cells" role="group" aria-label="Board, 4 rows by 4 columns">
+        {ground.map((kind, cell) =>
+          canStand(cell) ? (
+            <button
+              type="button"
+              data-cell={cell}
+              aria-label={`Row ${Math.floor(cell / size) + 1}, column ${(cell % size) + 1}, ${kind}, empty`}
+            />
+          ) : (
+            <span />
+          ),
+        )}
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="tray" role="group" aria-label="Animals to place">
+      {tray.map(({ id, count, rule }, i) => (
+        <button
+          type="button"
+          class="chip"
+          data-animal={id}
+          aria-pressed={i === 0 ? "true" : "false"}
+        >
+          <i style={`background-image:var(--${id})`} />
+          <span class="rule">{rule}</span>
+          <span class="count">
+            <span aria-hidden="true">&times; </span>
+            <span data-count>{count}</span>
+            <span class="sr-only"> left</span>
+          </span>
+        </button>
+      ))}
+    </div>
+    <p class="says" role="status" data-says>
+      Choose an animal, then tap the board. The numbers say how many animals are
+      in each row and column.
+    </p>
+    <div class="actions">
+      <button type="button" class="button small" data-hint>
+        Hint
+      </button>
+      <button type="button" class="button small quiet" data-again>
+        Start again
+      </button>
+    </div>
+    <noscript>
+      <p>The puzzle needs JavaScript.</p>
+    </noscript>
+  </div>
+</farm-puzzle>
+
+<style>
+  farm-puzzle {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 24rem);
+    justify-content: center;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  /* The picture is 5.2 cells across: 4 of board in a margin of 0.6. The
+     clues stand outside its frame, half a cell further out. */
+  .play {
+    container-type: inline-size;
+  }
+
+  .board {
+    --cell: calc(100cqw / 5.7);
+    position: relative;
+    width: calc(5.2 * var(--cell));
+    height: calc(5.2 * var(--cell));
+    margin: calc(0.5 * var(--cell)) 0 0 calc(0.5 * var(--cell));
+  }
+
+  .board > :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .clue {
+    position: absolute;
+    left: calc((0.6 + var(--c)) * var(--cell) + 0.18 * var(--cell));
+    top: calc((0.6 + var(--r)) * var(--cell) + 0.18 * var(--cell));
+    width: calc(0.64 * var(--cell));
+    height: calc(0.64 * var(--cell));
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font: 600 calc(0.4 * var(--cell)) / 1 var(--display);
+    transition:
+      background 0.25s,
+      color 0.25s;
+  }
+
+  .clue[style*="--c:-1"] {
+    translate: calc(-0.33 * var(--cell)) 0;
+  }
+
+  .clue[style*="--r:-1"] {
+    translate: 0 calc(-0.33 * var(--cell));
+  }
+
+  .clue:global(.met) {
+    background: #1b5e20;
+    color: #fff;
+  }
+
+  .clue:global(.over) {
+    background: #a61b1b;
+    color: #fff;
+  }
+
+  .cells {
+    position: absolute;
+    inset: calc(0.6 * var(--cell));
+    display: grid;
+    grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+  }
+
+  .cells button {
+    position: relative;
+    border: 0;
+    padding: 0;
+    background: none;
+    border-radius: 14%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cells button:hover:not(:global([data-has])) {
+    background: rgb(255 255 255 / 0.28);
+  }
+
+  .cells button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 6px var(--link);
+  }
+
+  .cells button::before {
+    content: "";
+    position: absolute;
+    inset: -6%;
+    background: var(--head) 0 0 / 300% 100% no-repeat;
+    opacity: 0;
+  }
+
+  .cells button:global([data-has])::before {
+    opacity: 1;
+    animation: pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .cells button:global([data-has="pig"]) {
+    --head: var(--pig);
+  }
+
+  .cells button:global([data-has="duck"]) {
+    --head: var(--duck);
+  }
+
+  .cells button:global([data-has="sheep"]) {
+    --head: var(--sheep);
+  }
+
+  .cells button:global(.worried)::before {
+    background-position-x: 50%;
+  }
+
+  .cells button:global(.hinted) {
+    box-shadow:
+      inset 0 0 0 5px #ffb300,
+      inset 0 0 0 7px #221c18;
+    animation: glow 1s ease-in-out 3;
+  }
+
+  farm-puzzle:global(.solved) .cells button:global([data-has])::before {
+    background-position-x: 100%;
+    animation: hop 0.63s calc(var(--n, 0) * 0.12s) 3;
+  }
+
+  .tray {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .chip {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 1.1rem 0.4rem 0.6rem;
+    border: 3px solid transparent;
+    border-radius: 1.4rem;
+    background: #fff;
+    color: var(--brown);
+    font: 600 1rem/1.3 var(--text);
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #c6d9e6;
+    transition:
+      transform 0.15s,
+      border-color 0.15s;
+  }
+
+  .chip:hover {
+    transform: translateY(-2px);
+  }
+
+  .chip[aria-pressed="true"] {
+    border-color: #d08a14;
+    background: #fff8e1;
+  }
+
+  .chip i {
+    aspect-ratio: 1;
+    background: 0 0 / 300% 100% no-repeat;
+  }
+
+  .chip:global(.none) i {
+    opacity: 0.35;
+  }
+
+  .count {
+    font: 600 1.15rem var(--display);
+    white-space: nowrap;
+  }
+
+  .says {
+    min-height: 6.4em;
+    margin: 1.25rem 0 0.75rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.3);
+    }
+  }
+
+  @keyframes glow {
+    50% {
+      background: rgb(255 179 0 / 0.5);
+    }
+  }
+
+  @keyframes hop {
+    15% {
+      transform: scale(1.06, 0.9);
+    }
+    45% {
+      transform: translateY(-28%) scale(0.97, 1.05);
+    }
+    80% {
+      transform: scale(1.05, 0.92);
+    }
+  }
+
+  @media (max-width: 52rem) {
+    farm-puzzle {
+      grid-template-columns: minmax(0, 30rem);
+    }
+
+    .says {
+      min-height: 5em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cells button,
+    .cells button::before {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  import {
+    columnClues,
+    countIn,
+    ground,
+    isHappy,
+    isSolved,
+    rowClues,
+    size,
+    steps,
+    tray,
+    type AnimalId,
+  } from "../../data/puzzle";
+  import { confetti } from "../../scripts/confetti";
+  import { canMove } from "../../scripts/motion";
+
+  const start =
+    "Choose an animal, then tap the board. The numbers say how many animals are in each row and column.";
+
+  class FarmPuzzle extends HTMLElement {
+    #placed = new Map<number, AnimalId>();
+    #tool: AnimalId = tray[0].id;
+    #hinted = -1;
+
+    connectedCallback() {
+      for (const button of this.#cells()) {
+        const cell = Number(button.dataset.cell);
+        button.onclick = () => this.#tap(cell);
+        button.onkeydown = (event) => this.#arrow(event, cell);
+      }
+      for (const chip of this.#chips()) {
+        chip.onclick = () => {
+          this.#tool = chip.dataset.animal as AnimalId;
+          this.#draw();
+        };
+      }
+      this.querySelector<HTMLElement>("[data-hint]")!.onclick = () =>
+        this.#hint();
+      this.querySelector<HTMLElement>("[data-again]")!.onclick = () => {
+        this.#placed.clear();
+        this.#tool = tray[0].id;
+        this.#hinted = -1;
+        this.#say(start);
+        this.#draw();
+      };
+      this.#draw();
+    }
+
+    #cells = () =>
+      this.querySelectorAll<HTMLButtonElement>("button[data-cell]");
+    #chips = () => this.querySelectorAll<HTMLButtonElement>("[data-animal]");
+    #say(words: string) {
+      this.querySelector("[data-says]")!.textContent = words;
+    }
+
+    #left(animal: AnimalId) {
+      const used = [...this.#placed.values()].filter((id) => id === animal);
+      return tray.find(({ id }) => id === animal)!.count - used.length;
+    }
+
+    #tap(cell: number) {
+      if (isSolved(this.#placed)) return;
+      const there = this.#placed.get(cell);
+      if (there) {
+        this.#placed.delete(cell);
+        this.#tool = there;
+      } else if (this.#left(this.#tool) > 0) {
+        this.#placed.set(cell, this.#tool);
+      } else {
+        this.#say(
+          `Every ${this.#tool} is on the board. Choose another animal, or tap one on the board to take it off.`,
+        );
+        return;
+      }
+      this.#hinted = -1;
+      if (this.#left(this.#tool) === 0) {
+        this.#tool =
+          tray.find(({ id }) => this.#left(id) > 0)?.id ?? this.#tool;
+      }
+      if (isSolved(this.#placed)) {
+        this.#say(
+          "Solved! Every animal is happy. There are 90 more levels in Logic Farm.",
+        );
+        if (canMove()) confetti(this);
+      } else if (this.#placed.size === 5) {
+        this.#say(
+          "Not quite. Look for a worried animal, or a row or column with the wrong count.",
+        );
+      } else if (!there && !isHappy(this.#placed, cell)) {
+        this.#say(tray.find(({ id }) => id === this.#placed.get(cell))!.rule);
+      } else {
+        this.#say(start);
+      }
+      this.#draw();
+    }
+
+    #hint() {
+      if (isSolved(this.#placed)) return;
+      const answer = new Map(steps.map(({ cell, animal }) => [cell, animal]));
+      const wrong = [...this.#placed].find(
+        ([cell, animal]) => answer.get(cell) !== animal,
+      );
+      if (wrong) {
+        this.#hinted = wrong[0];
+        this.#say(`This ${wrong[1]} doesn't belong here. Tap to take it off.`);
+      } else {
+        const next = steps.find(({ cell }) => !this.#placed.has(cell))!;
+        this.#hinted = next.cell;
+        this.#tool = next.animal;
+        this.#say(next.why);
+      }
+      this.#draw();
+    }
+
+    #arrow(event: KeyboardEvent, from: number) {
+      const step = {
+        ArrowUp: -size,
+        ArrowDown: size,
+        ArrowLeft: -1,
+        ArrowRight: 1,
+      }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      // Over ground nothing can stand on, to the next cell in that line.
+      for (
+        let cell = from + step;
+        cell >= 0 && cell < size * size;
+        cell += step
+      ) {
+        const sameRow = Math.floor(cell / size) === Math.floor(from / size);
+        if (Math.abs(step) === 1 && !sameRow) return;
+        const button = this.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
+        if (button) return button.focus();
+      }
+    }
+
+    #draw() {
+      this.classList.toggle("solved", isSolved(this.#placed));
+      let order = 0;
+      for (const button of this.#cells()) {
+        const cell = Number(button.dataset.cell);
+        const animal = this.#placed.get(cell);
+        const happy = isHappy(this.#placed, cell);
+        if (animal) {
+          button.dataset.has = animal;
+          button.style.setProperty("--n", String(order++));
+        } else delete button.dataset.has;
+        button.classList.toggle("worried", !!animal && !happy);
+        button.classList.toggle("hinted", cell === this.#hinted);
+        button.ariaLabel = [
+          `Row ${Math.floor(cell / size) + 1}`,
+          `column ${(cell % size) + 1}`,
+          ground[cell],
+          animal ? `${animal}, ${happy ? "happy" : "worried"}` : "empty",
+          ...(cell === this.#hinted ? ["hinted"] : []),
+        ].join(", ");
+      }
+      for (const chip of this.#chips()) {
+        const animal = chip.dataset.animal as AnimalId;
+        const left = this.#left(animal);
+        chip.ariaPressed = String(animal === this.#tool);
+        chip.classList.toggle("none", left === 0);
+        chip.querySelector("[data-count]")!.textContent = String(left);
+      }
+      const clue = (line: "row" | "column", clues: number[]) =>
+        clues.forEach((wanted, i) => {
+          const count = countIn(this.#placed, line, i);
+          const { classList } = this.querySelector(`[data-${line}="${i}"]`)!;
+          classList.toggle("met", count === wanted);
+          classList.toggle("over", count > wanted);
+        });
+      clue("row", rowClues);
+      clue("column", columnClues);
+    }
+  }
+
+  customElements.define("farm-puzzle", FarmPuzzle);
+</script>

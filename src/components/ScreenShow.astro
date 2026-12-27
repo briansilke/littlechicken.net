@@ -1,0 +1,161 @@
+---
+// <screen-show>: a game's screens in a row to swipe through. The one in the
+// middle stands forward and the rest turn towards it, tied to scrolling
+// where the browser can; buttons move it along.
+import Phone from "./Phone.astro";
+
+interface Props {
+  name: string;
+  screens: { src: ImageMetadata; title: string; alt: string }[];
+}
+const { name, screens } = Astro.props;
+---
+
+<screen-show>
+  <div class="row" tabindex="0" role="region" aria-label={`${name}'s screens`}>
+    {screens.map(({ src, title, alt }) => (
+      <figure>
+        <Phone src={src} alt={alt} />
+        <figcaption>{title}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="controls">
+    <button type="button" class="button quiet" data-step="-1">
+      <span class="sr-only">Previous screen</span>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7"></path>
+      </svg>
+    </button>
+    <button type="button" class="button quiet" data-step="1">
+      <span class="sr-only">Next screen</span>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M9 5l7 7-7 7"></path>
+      </svg>
+    </button>
+  </div>
+</screen-show>
+
+<style>
+  screen-show {
+    display: block;
+    --phone: min(64vw, 18rem);
+  }
+
+  .row {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    overflow-x: auto;
+    padding: 1rem calc(50% - var(--phone) / 2) 3rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .row:focus-visible {
+    outline-offset: -4px;
+  }
+
+  figure {
+    flex: 0 0 var(--phone);
+    margin: 0;
+    scroll-snap-align: center;
+  }
+
+  figcaption {
+    margin-top: 1.4rem;
+    color: var(--brown);
+    font: 600 1.35rem/1.2 var(--display);
+    text-align: center;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  screen-show:not(:defined) .controls {
+    display: none;
+  }
+
+  .controls .button {
+    width: 3.4rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view(inline)) {
+      figure > :global(.phone) {
+        animation: pass linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+
+  @keyframes pass {
+    0% {
+      transform: perspective(1000px) rotateY(-38deg) scale(0.8);
+    }
+    50% {
+      transform: perspective(1000px);
+    }
+    100% {
+      transform: perspective(1000px) rotateY(38deg) scale(0.8);
+    }
+  }
+</style>
+
+<script>
+  import { canMove } from "../scripts/motion";
+
+  customElements.define(
+    "screen-show",
+    class extends HTMLElement {
+      connectedCallback() {
+        const row = this.querySelector<HTMLElement>(".row")!;
+        const screens = [...row.querySelectorAll<HTMLElement>("figure")];
+        const middle = () => {
+          const centre = row.scrollLeft + row.clientWidth / 2;
+          const off = screens.map((screen) =>
+            Math.abs(
+              screen.offsetLeft -
+                row.offsetLeft +
+                screen.offsetWidth / 2 -
+                centre,
+            ),
+          );
+          return off.indexOf(Math.min(...off));
+        };
+        for (const button of this.querySelectorAll<HTMLElement>(
+          "[data-step]",
+        )) {
+          button.onclick = () => {
+            const next =
+              (middle() + Number(button.dataset.step) + screens.length) %
+              screens.length;
+            row.scrollTo({
+              left:
+                screens[next].offsetLeft -
+                row.offsetLeft -
+                (row.clientWidth - screens[next].offsetWidth) / 2,
+              behavior: canMove() ? "smooth" : "instant",
+            });
+          };
+        }
+      }
+    },
+  );
+</script>

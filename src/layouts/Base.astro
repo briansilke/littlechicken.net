@@ -1,18 +1,32 @@
 ---
 import "../styles/global.css";
+import { getCollection } from "astro:content";
 import ChickMark from "../components/ChickMark.astro";
+import Clouds from "../components/Clouds.astro";
+import FarmAnimal from "../components/FarmAnimal.astro";
+import GameLinks from "../components/GameLinks.astro";
+import Hill from "../components/Hill.astro";
+import LivingFarm from "../components/LivingFarm.astro";
+import { hillAnimals } from "../data/farm";
 import { site } from "../data/site";
 
 interface Props {
   // The page's own title; the home page leaves it out.
   title?: string;
   description: string;
+  // Whether the page draws its own full-width sections. A page to read
+  // leaves it out: its banner slot stands in the sky, its words below.
+  wide?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, wide = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const shareImage = new URL("/share.png", Astro.site);
 const year = new Date().getFullYear();
+const games = (await getCollection("games")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
 ---
 
 <!doctype html>
@@ -26,13 +40,21 @@ const year = new Date().getFullYear();
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#fff8ec" />
+    <meta name="theme-color" content="#6fbceb" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="en_AU" />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A sunny cartoon farm with a barn, a pond, pigs, a cow, sheep, a sheepdog and hens."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <a class="skip-link" href="#main">
@@ -40,24 +62,252 @@ const year = new Date().getFullYear();
     </a>
     <header class="site-header">
       <a class="brand" href="/">
-        <ChickMark size={40} />
+        <ChickMark size={38} />
         <span>{site.name}</span>
       </a>
+      <nav aria-label="Main">
+        {games.map((game) => (
+          <a
+            href={`/${game.id}/`}
+            aria-current={
+              Astro.url.pathname === `/${game.id}/` ? "page" : undefined
+            }
+          >
+            {game.data.name}
+          </a>
+        ))}
+        <a href={`mailto:${site.contactEmail}`}>Contact</a>
+      </nav>
     </header>
     <main id="main">
-      <slot />
+      {wide ? (
+        <slot />
+      ) : (
+        <>
+          <div class="banner">
+            <Clouds />
+            <div class="wrap">
+              <slot name="banner" />
+            </div>
+            <Hill color="var(--cream)" />
+          </div>
+          <div class="wrap reading">
+            <slot />
+          </div>
+        </>
+      )}
     </main>
     <footer class="site-footer">
-      <p>
-        {site.name} is the games label of {site.owner}, Australia.
-      </p>
-      <p>
-        <span>
-          &copy; {year} {site.owner}
-        </span>
-        <span aria-hidden="true"> · </span>
-        <a href="/privacy/">Website privacy</a>
-      </p>
+      <LivingFarm class="hilltop">
+        {hillAnimals.map((animal) => (
+          <FarmAnimal animal={animal} />
+        ))}
+      </LivingFarm>
+      <Hill color="var(--leaf)" flip />
+      <div class="ground">
+        <div class="wrap columns">
+          <div>
+            <p class="footer-brand">
+              <ChickMark size={44} />
+              <span>{site.name}</span>
+            </p>
+            <p>The games label of {site.owner}, Australia.</p>
+          </div>
+          {games.map((game) => (
+            <div>
+              <p class="footer-title">{game.data.name}</p>
+              <GameLinks slug={game.id} name={game.data.name} />
+            </div>
+          ))}
+          <div>
+            <p class="footer-title">Contact</p>
+            <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+          </div>
+        </div>
+        <p class="wrap small">
+          <span>
+            &copy; {year} {site.owner}
+          </span>
+          <a href="/privacy/">Website privacy</a>
+        </p>
+      </div>
     </footer>
   </body>
 </html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: calc(100% - 1.5rem);
+    max-width: 72rem;
+    height: 3.9rem;
+    margin: 0.75rem auto -4.65rem;
+    padding: 0 0.6rem 0 0.9rem;
+    border: 1px solid rgb(255 255 255 / 0.75);
+    border-radius: 999px;
+    background: rgb(255 252 244 / 0.82);
+    backdrop-filter: blur(14px) saturate(1.5);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: 0 10px 30px -14px rgb(32 48 72 / 0.45);
+    view-transition-name: header;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--brown);
+    font: 600 1.35rem/1 var(--display);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand :global(svg) {
+    transition: rotate 0.4s cubic-bezier(0.3, 2.4, 0.5, 1);
+  }
+
+  .brand:hover :global(svg) {
+    rotate: -14deg;
+  }
+
+  nav {
+    display: flex;
+    gap: 0.15rem;
+  }
+
+  nav a {
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    color: var(--brown);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    background: #ffe39a;
+  }
+
+  .banner {
+    position: relative;
+    padding: 7.5rem 0 clamp(4rem, 8vw, 7rem);
+    background: linear-gradient(var(--sky-top), var(--sky));
+    overflow: hidden;
+    --clouds-bottom: 25%;
+  }
+
+  /* Softer than on the farm, as a page's heading stands over them. */
+  .banner :global(.clouds) {
+    opacity: 0.6;
+  }
+
+  .banner .wrap {
+    position: relative;
+  }
+
+  .reading {
+    padding-block: 1.5rem 5rem;
+  }
+
+  .site-footer {
+    position: relative;
+    margin-top: calc(60 * var(--u));
+    color: #eaf5dd;
+  }
+
+  .site-footer > :global(.hill) {
+    bottom: auto;
+    top: 0;
+  }
+
+  .site-footer :global(.hilltop) {
+    position: absolute;
+    top: calc(0.6 * clamp(36px, 6vw, 90px));
+    left: 50%;
+    z-index: 1;
+  }
+
+  .ground {
+    margin-top: calc(clamp(36px, 6vw, 90px) - 2px);
+    padding: 1.5rem 0 2rem;
+    background: var(--leaf);
+  }
+
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem 4rem;
+  }
+
+  .columns > :first-child {
+    flex: 1 1 16rem;
+  }
+
+  .columns p {
+    margin: 0 0 0.4rem;
+  }
+
+  .site-footer :global(a) {
+    color: #fff;
+  }
+
+  .site-footer :focus-visible {
+    outline-color: #fff;
+  }
+
+  .site-footer :global(.game-links) {
+    flex-direction: column;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #fff;
+    font: 600 1.6rem/1.2 var(--display);
+  }
+
+  .footer-title {
+    color: #ffe39a;
+    font: 600 1.15rem/1.5 var(--display);
+  }
+
+  .small {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 2rem;
+    margin-bottom: 0;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 30rem) {
+    .brand {
+      font-size: 1.1rem;
+    }
+
+    nav a {
+      padding-inline: 0.8rem;
+    }
+
+    /* It's in the footer too. */
+    nav a[href^="mailto"] {
+      display: none;
+    }
+  }
+
+  @media (max-width: 23rem) {
+    .brand span {
+      display: none;
+    }
+  }
+</style>

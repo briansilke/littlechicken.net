@@ -3,8 +3,11 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Page not found" description="This page doesn't exist.">
-  <h1>Page not found</h1>
+  <h1 slot="banner">Page not found</h1>
+  <p class="lead">That page isn't here.</p>
   <p>
-    That page isn't here. <a href="/">Go to the home page</a>.
+    <a class="button" href="/">
+      Go to the home page
+    </a>
   </p>
 </Base>

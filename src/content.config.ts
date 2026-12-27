@@ -29,7 +29,11 @@ const games = defineCollection({
       platforms: z.string(),
       supportEmail: z.email(),
       icon: image(),
-      screenshots: z.array(z.object({ src: image(), alt: z.string() })),
+      // Screens as an iPhone shows them; the first two stand on the home page.
+      screenshots: z.array(
+        z.object({ src: image(), title: z.string(), alt: z.string() }),
+      ),
+      features: z.array(z.object({ title: z.string(), text: z.string() })),
     }),
 });
 
