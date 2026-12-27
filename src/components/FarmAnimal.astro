@@ -35,6 +35,7 @@ const style = [
     "animal",
     { flipped, drops: order !== undefined && animal.motion !== "peek" },
   ]}
+  data-animal={animal.pose.split("-")[0]}
   data-motion={animal.motion}
   data-side={pose.left ? -1 : 1}
   style={style}

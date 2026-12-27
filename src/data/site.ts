@@ -3,7 +3,7 @@ export const site = {
   name: "Little Chicken",
   owner: "Brian Silke",
   description:
-    "Small, friendly puzzle games for iPhone and iPad, made in Australia by Brian Silke.",
+    "Games for iPhone and iPad that are easy to pick up and full of character, made with care by Brian Silke.",
   // The address for questions about the site itself. Each game's support
   // page gives its own.
   contactEmail: "hello@littlechicken.net",

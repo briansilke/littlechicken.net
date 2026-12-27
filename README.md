@@ -30,9 +30,11 @@ The home page lists it, and its three pages are built from the folder. `npm test
 
 The home page's farm is Logic Farm's own art, exported from the game's code into `src/assets/farm/`, with where each animal stands in `src/data/farm.ts`. Each `pose-*.webp` holds an animal in four parts, side by side (body, head, grinning head, what stands in front), so `<living-farm>` can move its head with the game's own motions (`src/scripts/farm-motion.ts`). When the game's art changes, export it again.
 
-The interactive pieces are custom elements in plain TypeScript, each beside its markup: `<living-farm>`, `<motion-toggle>`, `<screen-show>`, `<flip-card>` and `<farm-puzzle>`. The puzzle is made for the site, not one of the game's levels: its rules, clues and hints are in `src/data/puzzle.ts`, and a test checks it has one solution.
+The interactive pieces are custom elements in plain TypeScript, each beside its markup: `<living-farm>`, `<page-controls>`, `<screen-show>`, `<flip-card>` and `<farm-puzzle>`. The puzzle is made for the site, not one of the game's levels: its rules, clues and hints are in `src/data/puzzle.ts`, and a test checks it has one solution.
 
 All of it respects Reduce Motion and the page's Pause motion button (`src/scripts/motion.ts`).
+
+The sounds in `src/assets/sounds/` are the game's, all CC0: by Kenney, and by felix.blume, esperar, manofham, qubodup, Rudmer_Rotteveel and WavJunction.com on Freesound. They play only when a visitor taps something (`src/scripts/sound.ts`), and the header's button turns them off.
 
 The fonts, Fredoka and Nunito (SIL Open Font License 1.1), come from npm (`@fontsource-variable`) and are served from this site.
 

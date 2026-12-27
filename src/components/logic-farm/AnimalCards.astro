@@ -204,6 +204,7 @@ const animals = [
 </style>
 
 <script>
+  import { play } from "../../scripts/sound";
   import "../../scripts/tilt";
 
   customElements.define(
@@ -214,6 +215,7 @@ const animals = [
         button.onclick = () => {
           const open = button.ariaPressed !== "true";
           button.ariaPressed = String(open);
+          play(open ? "card-over" : "card-back");
           this.querySelector("[role=status]")!.textContent = open
             ? this.querySelector(".rule")!.textContent
             : "";

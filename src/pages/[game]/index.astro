@@ -7,7 +7,6 @@ import GameLinks from "../../components/GameLinks.astro";
 import GameStatus from "../../components/GameStatus.astro";
 import Hill from "../../components/Hill.astro";
 import LogicFarmShow from "../../components/logic-farm/LogicFarmShow.astro";
-import MotionToggle from "../../components/MotionToggle.astro";
 import Phone from "../../components/Phone.astro";
 import ScreenShow from "../../components/ScreenShow.astro";
 import logicFarmLogo from "../../assets/farm/heading.webp";
@@ -38,7 +37,6 @@ const extra = extras[game.id];
 <Base title={name} description={`${name}: ${tagline}`} wide>
   <section class="hero">
     <Clouds />
-    <MotionToggle />
     <div class="wrap split">
       <div class="words">
         {extra ? (

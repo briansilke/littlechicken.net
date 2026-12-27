@@ -78,8 +78,17 @@ const crumb = Astro.params.page === "privacy" ? "Privacy policy" : "Support";
     margin-right: 0.4rem;
   }
 
-  .breadcrumbs a {
+  .breadcrumbs li > a:not([class]) {
+    margin-inline: -0.5rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: none;
     color: inherit;
+    transition: background 0.2s;
+  }
+
+  .breadcrumbs li > a:not([class]):hover {
+    background: rgb(255 255 255 / 0.55);
   }
 
   .updated {

@@ -201,6 +201,29 @@ test("Pause motion stops the clouds and the animals", async ({ page }) => {
   expect(await page.evaluate(moving)).toBe(0);
 });
 
+test("an animal calls when tapped, and not with the sound off", async ({
+  page,
+}) => {
+  const fetched: string[] = [];
+  page.on("request", (request) => {
+    const file = request.url().match(/([\w-]+)\.[\w-]+\.(mp3|wav)$/);
+    if (file) fetched.push(file[1]);
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(fetched, "nothing sounds by itself").toEqual([]);
+  const tap = (animal: string) =>
+    page
+      .locator(`.hero [data-animal="${animal}"] .body`)
+      .first()
+      .dispatchEvent("click");
+  await tap("cow");
+  await expect.poll(() => fetched).toEqual(["cow"]);
+  await page.getByRole("button", { name: "Sound" }).click();
+  await tap("pig");
+  await page.waitForTimeout(300);
+  expect(fetched).toEqual(["cow"]);
+});
+
 test("nothing moves with Reduce Motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

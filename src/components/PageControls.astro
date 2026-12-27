@@ -1,0 +1,123 @@
+---
+// <page-controls>: turns the page's sound off and on, and pauses its motion
+// (WCAG 2.2.2), until the visitor leaves the page: the site stores nothing.
+// Hidden without scripts, when nothing sounds. With Reduce Motion nothing
+// moves, so only the sound's button shows.
+---
+
+<page-controls>
+  <button type="button" data-control="sound" aria-pressed="true" title="Sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="fill" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"></path>
+      <path
+        class="on"
+        d="M15.5 9a4.3 4.3 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"
+      ></path>
+      <path class="off" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+    </svg>
+    <span class="sr-only">Sound</span>
+  </button>
+  <button
+    type="button"
+    data-control="motion"
+    aria-pressed="false"
+    title="Pause motion"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="fill off" d="M7 5.5h3.3v13H7zM13.7 5.5H17v13h-3.3z"></path>
+      <path class="fill on" d="M8.5 5.5l10 6.5-10 6.5z"></path>
+    </svg>
+    <span class="sr-only">Pause motion</span>
+  </button>
+</page-controls>
+
+<style>
+  page-controls {
+    display: flex;
+    gap: 0.2rem;
+  }
+
+  page-controls:not(:defined) {
+    display: none;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--brown);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  button:hover {
+    background: #ffe39a;
+  }
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .fill {
+    fill: currentColor;
+    stroke-width: 1;
+  }
+
+  [aria-pressed="true"] .off,
+  [aria-pressed="false"] .on {
+    display: none;
+  }
+
+  @media (max-width: 27rem) {
+    page-controls {
+      gap: 0;
+    }
+
+    button {
+      width: 2.3rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-control="motion"] {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { setStill } from "../scripts/motion";
+  import { setSound } from "../scripts/sound";
+
+  const change = { sound: setSound, motion: setStill };
+
+  customElements.define(
+    "page-controls",
+    class extends HTMLElement {
+      connectedCallback() {
+        for (const button of this.querySelectorAll("button")) {
+          const control = button.dataset.control as keyof typeof change;
+          button.onclick = () => {
+            const pressed = button.ariaPressed !== "true";
+            button.ariaPressed = String(pressed);
+            change[control](pressed);
+          };
+        }
+      }
+    },
+  );
+</script>

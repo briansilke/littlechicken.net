@@ -9,7 +9,6 @@ import GameLinks from "../components/GameLinks.astro";
 import GameStatus from "../components/GameStatus.astro";
 import Hill from "../components/Hill.astro";
 import LivingFarm from "../components/LivingFarm.astro";
-import MotionToggle from "../components/MotionToggle.astro";
 import Phone from "../components/Phone.astro";
 import farmPhone from "../assets/farm/farm-phone.webp";
 import farmWide from "../assets/farm/farm-wide.webp";
@@ -46,12 +45,11 @@ const order = [...animals].sort((a, b) => a.x - b.x);
         <FarmAnimal animal={animal} order={order.indexOf(animal)} />
       ))}
     </LivingFarm>
-    <MotionToggle />
     <div class="wrap words">
-      <h1>Small, friendly puzzle games</h1>
+      <h1>Games by Little Chicken</h1>
       <p class="lead">
-        Little Chicken makes puzzle games for iPhone and iPad that are easy to
-        pick up and fair to the last level. Made in Australia by Brian Silke.
+        Made with care for iPhone and iPad. Easy to pick up, fun to play and
+        full of character.
       </p>
       <p class="actions">
         <a class="button" href={`/${first.id}/`}>
@@ -238,8 +236,12 @@ const order = [...animals].sort((a, b) => a.x - b.x);
     z-index: 1;
   }
 
-  .about :global(.game-links a) {
-    color: #174f8c;
+  .about :global(.game-links li > a:not([class])) {
+    background: rgb(255 255 255 / 0.75);
+  }
+
+  .about :global(.game-links li > a:not([class]):hover) {
+    background: var(--marker);
   }
 
   .phones {

@@ -1,6 +1,6 @@
 ---
 // <living-farm>: whatever animals stand inside it nod, peck and look about
-// now and then, and hop with a grin when tapped, with the game's own
+// now and then, and hop with a grin and their call when tapped, with the game's own
 // motions. It rests while it's off the screen, in a hidden tab, with Reduce
 // Motion on, or once the visitor pauses the page's motion.
 interface Props {
@@ -22,6 +22,7 @@ const { class: className } = Astro.props;
 <script>
   import { hop, idle, type MotionName } from "../scripts/farm-motion";
   import { canMove, onMotionChange } from "../scripts/motion";
+  import { play } from "../scripts/sound";
 
   class LivingFarm extends HTMLElement {
     #visible = false;
@@ -51,7 +52,9 @@ const { class: className } = Astro.props;
 
     #tapped = (event: Event) => {
       const animal = (event.target as Element).closest<HTMLElement>(".animal");
-      if (animal) hop(animal, canMove());
+      if (!animal) return;
+      hop(animal, canMove());
+      play(animal.dataset.animal!);
     };
 
     #update = () => {
