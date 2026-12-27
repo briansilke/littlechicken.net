@@ -26,7 +26,7 @@ The home page lists it, and its three pages are built from the folder. `npm test
 
 ## app-ads.txt
 
-`public/app-ads.txt` is served at the root of the domain, where AdMob looks for it: the App Store's Marketing URL for each app is on littlechicken.net. One file covers every app under the one AdMob account. Until the account exists it holds the IAB Tech Lab's placeholder line, which says no seller is authorised.
+`public/app-ads.txt` is served at the root of the domain, where AdMob looks for it: the App Store's Marketing URL for each app is on littlechicken.net. One file covers every app under the one AdMob account: its line is Google's, with the account's publisher ID (`pub-9965959188026522`). AdMob checks it once an app is linked to its App Store listing, within 24 hours.
 
 ## Deploying
 

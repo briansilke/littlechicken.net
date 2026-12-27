@@ -1,5 +1,5 @@
-# app-ads.txt for Little Chicken's apps (https://littlechicken.net).
-# No ad seller is authorised yet: the line below is the IAB Tech Lab's
-# placeholder for that. It is replaced by the AdMob publisher line once the
-# AdMob account exists.
-placeholder.example.com, placeholder, DIRECT, placeholder
+# app-ads.txt for Little Chicken's apps (https://littlechicken.net): the ad
+# sellers authorised to sell their ad space. Google AdMob, Brian Silke's
+# publisher account, the line from Google's guide
+# (https://developers.google.com/admob/ios/app-ads).
+google.com, pub-9965959188026522, DIRECT, f08c47fec0942fa0
