@@ -2,101 +2,342 @@
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import GameStatus from "../components/GameStatus.astro";
+import ChickMark from "../components/ChickMark.astro";
+import Clouds from "../components/Clouds.astro";
+import FarmAnimal from "../components/FarmAnimal.astro";
 import GameLinks from "../components/GameLinks.astro";
+import GameStatus from "../components/GameStatus.astro";
+import Hill from "../components/Hill.astro";
+import LivingFarm from "../components/LivingFarm.astro";
+import Phone from "../components/Phone.astro";
+import farmPhone from "../assets/farm/farm-phone.webp";
+import farmWide from "../assets/farm/farm-wide.webp";
+import { farmAnimals } from "../data/farm";
 import { site } from "../data/site";
 
 const games = (await getCollection("games")).sort(
   (a, b) => a.data.order - b.data.order,
 );
+const [first] = games;
+// They drop in from left to right.
+// All but the three at the very front, whom the hill below would cut off.
+const animals = farmAnimals.filter(({ y }) => y < 605);
+const order = [...animals].sort((a, b) => a.x - b.x);
 ---
 
-<Base description={site.description}>
-  <section class="intro">
-    <h1>Small, friendly puzzle games</h1>
-    <p class="lead">
-      Little Chicken makes puzzle games for iPhone and iPad that are easy to
-      pick up and fair to the last level. Made in Australia by Brian Silke.
-    </p>
+<Base description={site.description} wide>
+  <section class="hero">
+    <div class="farm">
+      <picture>
+        <source media="(max-width: 27rem)" srcset={farmPhone.src} />
+        <img
+          src={farmWide.src}
+          width={farmWide.width}
+          height={farmWide.height}
+          alt=""
+          fetchpriority="high"
+        />
+      </picture>
+    </div>
+    <Clouds />
+    <LivingFarm class="farm">
+      {animals.map((animal) => (
+        <FarmAnimal animal={animal} order={order.indexOf(animal)} />
+      ))}
+    </LivingFarm>
+    <div class="wrap words">
+      <h1>Games by Little Chicken</h1>
+      <p class="lead">
+        Made with care for iPhone and iPad. Easy to pick up, fun to play and
+        full of character.
+      </p>
+      <p class="actions">
+        <a class="button" href={`/${first.id}/`}>
+          Meet {first.data.name}
+        </a>
+        <a class="button quiet" href="/logic-farm/#try">
+          Try a puzzle
+        </a>
+      </p>
+    </div>
+    <Hill color="var(--cream)" />
   </section>
 
-  <section aria-labelledby="games-heading">
+  <section class="band wrap" aria-labelledby="games-heading">
     <h2 id="games-heading">Games</h2>
     <ul class="games">
       {games.map((game) => (
-        <li class="game-card">
-          <Image
-            src={game.data.icon}
-            alt=""
-            width={96}
-            height={96}
-            densities={[1, 2]}
-            class="game-icon"
-          />
-          <div>
+        <li class="game rise">
+          <div class="about">
+            <Image
+              src={game.data.icon}
+              alt=""
+              width={112}
+              height={112}
+              densities={[1, 2]}
+              class="icon"
+            />
             <h3>
               <a href={`/${game.id}/`}>{game.data.name}</a>
             </h3>
-            <p>{game.data.tagline}</p>
+            <p class="lead">{game.data.tagline}</p>
             <GameStatus game={game} />
             <GameLinks slug={game.id} name={game.data.name} />
+          </div>
+          <div class="phones" aria-hidden="true">
+            {game.data.screenshots.slice(0, 2).map((shot) => (
+              <Phone src={shot.src} alt="" />
+            ))}
           </div>
         </li>
       ))}
     </ul>
   </section>
+
+  <section class="maker wrap" aria-labelledby="maker-heading">
+    <div class="maker-card rise">
+      <ChickMark size={150} class="chick" />
+      <div>
+        <h2 id="maker-heading">Little Chicken</h2>
+        <p class="lead">
+          Little Chicken is the games label of {site.owner}, a developer in
+          Australia. Questions or ideas? Email{" "}
+          <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .intro {
-    padding: 1.5rem 0 0.5rem;
+  /* The words stand in the sky, and the farm fills the rest: the scene from
+     its unit 300, where the hills start, down to --end. */
+  .hero {
+    --end: 725;
+    position: relative;
+    overflow: hidden;
+    padding: 7rem 0 calc((var(--end) - 300) * var(--u));
+    background: var(--sky-top);
+    --clouds-bottom: calc((var(--end) - 302) * var(--u));
+  }
+
+  .hero :global(.farm) {
+    position: absolute;
+    left: calc(50% - 195 * var(--u));
+    bottom: calc((var(--end) - 844) * var(--u));
+    width: 0;
+    height: calc(844 * var(--u));
+  }
+
+  .farm img {
+    position: absolute;
+    left: calc(-805 * var(--u));
+    top: 0;
+    width: calc(2000 * var(--u));
+    max-width: none;
+    /* Its sky fades into the flat sky above it. */
+    mask-image: linear-gradient(transparent, #000 25%);
+  }
+
+  .words {
+    position: relative;
+    text-align: center;
+    color: var(--brown);
+    pointer-events: none;
+  }
+
+  .words > * {
+    margin-inline: auto;
+  }
+
+  .words a {
+    pointer-events: auto;
+  }
+
+  h1 {
+    max-width: 15ch;
+  }
+
+  .words .lead {
+    max-width: 38rem;
+    margin-block: 1.1rem 1.6rem;
+    font-weight: 600;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.9rem;
+    margin-block: 0 1.5rem;
   }
 
   .games {
     list-style: none;
-    padding: 0;
-    margin: 1rem 0 0;
     display: grid;
-    gap: 1rem;
+    gap: 2rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
   }
 
-  .game-card {
+  .game {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 2rem;
+    overflow: hidden;
+    border-radius: 2.5rem;
+    background: linear-gradient(150deg, #8fd0f3, var(--sky) 55%, #e4f3d0);
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+    color: var(--brown);
+    transition: box-shadow 0.3s;
+  }
+
+  .game:hover {
+    box-shadow: 0 30px 60px -30px rgb(32 48 72 / 0.55);
+  }
+
+  .about {
     display: flex;
-    gap: 1.25rem;
+    flex-direction: column;
     align-items: flex-start;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1.25rem;
+    justify-content: center;
+    gap: 0.9rem;
   }
 
-  .game-card h3 {
+  .about > * {
     margin: 0;
-    font-size: 1.3rem;
   }
 
-  .game-card h3 a {
-    color: var(--ink);
+  .icon {
+    width: 112px;
+    filter: drop-shadow(0 10px 14px rgb(32 48 72 / 0.3));
+  }
+
+  h3 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3.2rem);
+  }
+
+  /* The whole card opens the game; its other links stay above. */
+  h3 a {
+    color: inherit;
     text-decoration: none;
   }
 
-  .game-card h3 a:hover {
-    text-decoration: underline;
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 2.5rem;
   }
 
-  .game-card p {
-    margin: 0.25rem 0 0.75rem;
+  .about :global(.game-links) {
+    position: relative;
+    z-index: 1;
   }
 
-  .game-icon {
+  .about :global(.game-links li > a:not([class])) {
+    background: rgb(255 255 255 / 0.75);
+  }
+
+  .about :global(.game-links li > a:not([class]):hover) {
+    background: var(--marker);
+  }
+
+  .phones {
+    position: relative;
+    min-height: 24rem;
+  }
+
+  .phones > :global(*) {
+    position: absolute;
+    width: min(56%, 17rem);
+    top: 0;
+    transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+
+  .phones > :global(:first-child) {
+    right: 38%;
+    top: 3rem;
+    transform: rotate(-7deg);
+  }
+
+  .phones > :global(:last-child) {
+    right: 2%;
+    transform: rotate(6deg);
+  }
+
+  .game:hover .phones > :global(:first-child) {
+    transform: rotate(-10deg) translate(-4%, -4%);
+  }
+
+  .game:hover .phones > :global(:last-child) {
+    transform: rotate(9deg) translate(3%, -5%);
+  }
+
+  .maker {
+    padding-bottom: 7rem;
+  }
+
+  .maker-card {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 3rem);
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .maker-card p {
+    margin: 0;
+  }
+
+  .maker-card :global(.chick) {
     flex: none;
-    width: 96px;
-    height: 96px;
+    transform-origin: 50% 95%;
   }
 
-  @media (max-width: 30rem) {
-    .game-card {
+  @media (prefers-reduced-motion: no-preference) {
+    .maker-card:hover :global(.chick) {
+      animation: chick 0.7s ease-in-out 2;
+    }
+  }
+
+  @keyframes chick {
+    20% {
+      transform: scale(1.06, 0.9);
+    }
+    50% {
+      transform: translateY(-14%) rotate(-6deg) scale(0.97, 1.05);
+    }
+    80% {
+      transform: scale(1.05, 0.93);
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .hero {
+      --end: 684;
+    }
+
+    .game {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: 0;
+    }
+
+    .phones {
+      min-height: 21rem;
+    }
+
+    .maker-card {
       flex-direction: column;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 27rem) {
+    .farm img {
+      left: calc(-25 * var(--u));
+      width: calc(440 * var(--u));
     }
   }
 </style>

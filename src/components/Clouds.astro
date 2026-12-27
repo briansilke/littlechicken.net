@@ -1,0 +1,54 @@
+---
+// Two layers of clouds drifting across the sky they stand in, the higher
+// ones slower and fainter, as if farther off.
+---
+
+<div class="clouds" aria-hidden="true">
+  <i></i>
+  <i></i>
+</div>
+
+<style>
+  .clouds {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  i {
+    --tile: calc(700 * var(--u));
+    position: absolute;
+    left: calc(-1 * var(--tile));
+    right: 0;
+    bottom: var(--clouds-bottom, 20%);
+    height: calc(130 * var(--u));
+    background: url("../assets/farm/clouds.svg") 0 0 / var(--tile) 100% repeat-x;
+    animation: drift 150s linear infinite;
+  }
+
+  i:first-child {
+    --tile: calc(560 * var(--u));
+    bottom: calc(var(--clouds-bottom, 20%) + 170 * var(--u));
+    height: calc(104 * var(--u));
+    opacity: 0.55;
+    background-position-x: calc(210 * var(--u));
+    animation-duration: 240s;
+  }
+
+  @keyframes drift {
+    to {
+      transform: translateX(var(--tile));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    i {
+      animation: none;
+    }
+  }
+
+  :global([data-still]) i {
+    animation-play-state: paused;
+  }
+</style>

@@ -1,0 +1,170 @@
+---
+// One of Logic Farm's animals, in layers (body, head, grinning head and
+// what stands in front) so <living-farm> can turn its head and make it hop.
+// Decorative: a screen reader skips the farm.
+import { poses, type FarmAnimal } from "../data/farm";
+
+const pictures = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/farm/pose-*.webp",
+  { eager: true },
+);
+
+interface Props {
+  animal: FarmAnimal;
+  /** Its turn to drop in, from 0; leave out for one that's simply there. */
+  order?: number;
+}
+const { animal, order } = Astro.props;
+const pose = poses[animal.pose];
+const picture = pictures[`../assets/farm/pose-${animal.pose}.webp`].default.src;
+const flipped = animal.left !== pose.left;
+const style = [
+  `--x:${animal.x}`,
+  `--y:${animal.y}`,
+  `--w:${animal.w}`,
+  `--hx:${pose.head[0] * 100}%`,
+  `--hy:${pose.head[1] * 100}%`,
+  `--foot:${pose.left ? 53.6 : 46.4}%`,
+  `--art:url(${picture})`,
+  order === undefined ? "" : `--order:${order}`,
+].join(";");
+---
+
+<div
+  class:list={[
+    "animal",
+    { flipped, drops: order !== undefined && animal.motion !== "peek" },
+  ]}
+  data-animal={animal.pose.split("-")[0]}
+  data-motion={animal.motion}
+  data-side={pose.left ? -1 : 1}
+  style={style}
+>
+  {pose.shadow && <i class="shadow" />}
+  <div class="body">
+    <i class="art"></i>
+    <i class="art head"></i>
+    <i class="art head grin"></i>
+    <i class="art front"></i>
+  </div>
+</div>
+
+<style>
+  .animal {
+    position: absolute;
+    left: calc((var(--x) - 0.2 * var(--w)) * var(--u));
+    top: calc((var(--y) - 0.25 * var(--w)) * var(--u));
+    width: calc(1.4 * var(--w) * var(--u));
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+
+  .flipped {
+    transform: scaleX(-1);
+  }
+
+  .body,
+  .art {
+    position: absolute;
+    inset: 0;
+  }
+
+  .body {
+    transform-origin: var(--foot) 82%;
+  }
+
+  /* Only the middle of the picture takes taps, not its clear margin. */
+  .body::after {
+    content: "";
+    position: absolute;
+    inset: 24% 16% 14%;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .art {
+    background: var(--art) 0 0 / 400% 100% no-repeat;
+  }
+
+  .head {
+    background-position-x: 33.333%;
+    transform-origin: var(--hx) var(--hy);
+  }
+
+  .grin {
+    background-position-x: 66.667%;
+    visibility: hidden;
+  }
+
+  .front {
+    background-position-x: 100%;
+  }
+
+  .animal:global(.beaming) .head {
+    visibility: hidden;
+  }
+
+  .animal:global(.beaming) .grin {
+    visibility: visible;
+  }
+
+  .shadow {
+    position: absolute;
+    left: 24%;
+    top: 77%;
+    width: 60%;
+    height: 10%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(32 48 24 / 0.32),
+      rgb(32 48 24 / 0.2) 60%,
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .drops .body {
+      animation: drop 1.15s calc(0.25s + var(--order) * 0.09s) backwards;
+    }
+
+    .drops .shadow {
+      animation: land 0.55s calc(0.25s + var(--order) * 0.09s) ease-in backwards;
+    }
+  }
+
+  @keyframes drop {
+    0% {
+      transform: translateY(-70vh) scale(0.96, 1.08);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    48% {
+      transform: none;
+    }
+    56% {
+      transform: scale(1.1, 0.8);
+      animation-timing-function: ease-out;
+    }
+    72% {
+      transform: translateY(-16%) scale(0.98, 1.04);
+      animation-timing-function: ease-in;
+    }
+    88% {
+      transform: none;
+    }
+    93% {
+      transform: scale(1.04, 0.93);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes land {
+    from {
+      transform: scale(0);
+      opacity: 0;
+    }
+  }
+</style>

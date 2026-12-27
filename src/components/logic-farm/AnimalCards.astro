@@ -1,0 +1,226 @@
+---
+// The seven animals as <flip-card>s: each turns over to its rule. Without
+// scripts both sides show, one above the other.
+const pictures = import.meta.glob<{ default: ImageMetadata }>(
+  "../../assets/farm/whole-*.webp",
+  { eager: true },
+);
+
+// The rules in the game's own words.
+const animals = [
+  { id: "pig", name: "Pig", rule: "Pigs need mud next to them." },
+  { id: "duck", name: "Duck", rule: "Ducks need the pond next to them." },
+  {
+    id: "sheep",
+    name: "Sheep",
+    rule: "Sheep need another sheep next to them.",
+  },
+  {
+    id: "dog",
+    name: "Sheepdog",
+    rule: "Sheepdogs must see every sheep, looking along their row and column.",
+  },
+  {
+    id: "cow",
+    name: "Cow",
+    rule: "Cows stand on grass, and can't be next to another cow.",
+  },
+  {
+    id: "fox",
+    name: "Fox",
+    rule: "Foxes can't see a hen, looking along their row and column.",
+  },
+  {
+    id: "hen",
+    name: "Hen",
+    rule: "Hens can't see a fox, looking along their row and column.",
+  },
+];
+---
+
+<ul class="cards">
+  {animals.map(({ id, name, rule }) => (
+    <li>
+      <flip-card
+        data-tilt="9"
+        style={`--art:url(${pictures[`../../assets/farm/whole-${id}.webp`].default.src})`}
+      >
+        <button type="button" aria-pressed="false">
+          <span class="face front">
+            <i />
+            <b>
+              {name}
+              <span class="sr-only">, turn over</span>
+            </b>
+          </span>
+          <span class="face back">
+            <i class="worried" />
+            <span class="rule">{rule}</span>
+          </span>
+        </button>
+        <span class="sr-only" role="status" />
+      </flip-card>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(0.8rem, 2vw, 1.5rem);
+  }
+
+  li {
+    width: clamp(9.6rem, 21vw, 14rem);
+  }
+
+  flip-card {
+    display: block;
+    perspective: 900px;
+  }
+
+  button {
+    display: grid;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--brown);
+    font: inherit;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg))
+      rotateY(calc(var(--ry, 0deg) + var(--turn, 0deg)));
+    transition: transform 0.6s cubic-bezier(0.3, 1.35, 0.5, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible {
+    border-radius: 1.6rem;
+  }
+
+  button[aria-pressed="true"] {
+    --turn: 180deg;
+  }
+
+  /* The side turned away is hidden half way through the turn, so the
+     button is named by the side that shows. */
+  flip-card:defined .face {
+    transition: visibility 0s 0.22s;
+  }
+
+  flip-card:defined [aria-pressed="false"] .back,
+  flip-card:defined [aria-pressed="true"] .front {
+    visibility: hidden;
+  }
+
+  .face {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.6rem;
+    border-radius: 1.6rem;
+    background: #fff;
+    box-shadow:
+      0 5px 0 #e2d3b8,
+      0 18px 30px -14px rgb(74 44 16 / 0.35);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .back {
+    transform: rotateY(180deg);
+    background: #fff8e1;
+  }
+
+  flip-card:not(:defined) button {
+    aspect-ratio: auto;
+  }
+
+  flip-card:not(:defined) .back {
+    grid-area: auto;
+    transform: none;
+  }
+
+  /* Light that follows the pointer across the card. */
+  .face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--mx, 50%) var(--my, 0%),
+      rgb(255 255 255 / 0.55),
+      transparent 55%
+    );
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  button:hover .face::after {
+    opacity: 1;
+  }
+
+  i {
+    flex: 1;
+    min-height: 5rem;
+    border-radius: 1.1rem;
+    background:
+      var(--art) 0 50% / 200% auto no-repeat,
+      #ddefc4;
+  }
+
+  .worried {
+    background-position-x: 100%;
+    background-color: #cfe6f5;
+  }
+
+  b {
+    font: 600 1.25rem/1.6 var(--display);
+  }
+
+  .rule {
+    display: grid;
+    place-items: center;
+    min-height: 5.6rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { play } from "../../scripts/sound";
+  import "../../scripts/tilt";
+
+  customElements.define(
+    "flip-card",
+    class extends HTMLElement {
+      connectedCallback() {
+        const button = this.querySelector("button")!;
+        button.onclick = () => {
+          const open = button.ariaPressed !== "true";
+          button.ariaPressed = String(open);
+          play(open ? "card-over" : "card-back");
+          this.querySelector("[role=status]")!.textContent = open
+            ? this.querySelector(".rule")!.textContent
+            : "";
+        };
+      }
+    },
+  );
+</script>

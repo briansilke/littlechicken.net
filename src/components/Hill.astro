@@ -1,0 +1,35 @@
+---
+// The rolling edge between two sections, in the lower one's colour.
+interface Props {
+  color: string;
+  flip?: boolean;
+}
+const { color, flip = false } = Astro.props;
+---
+
+<svg
+  class:list={["hill", { flip }]}
+  viewBox="0 0 1440 90"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <path
+    fill={color}
+    d="M0 50C180 5 340 5 560 38s400 48 610 14c120-20 200-22 270-10v49H0z"
+  ></path>
+</svg>
+
+<style>
+  .hill {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: clamp(36px, 6vw, 90px);
+    pointer-events: none;
+  }
+
+  .flip {
+    transform: scaleX(-1);
+  }
+</style>

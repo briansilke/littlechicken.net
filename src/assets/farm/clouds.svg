@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 130" width="700" height="130">
+  <defs>
+    <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="-32" x2="0" y2="30">
+      <stop offset=".5" stop-color="#fff"/>
+      <stop offset="1" stop-color="#d3e2ee"/>
+    </linearGradient>
+    <g id="cloud" fill="url(#shade)">
+      <circle cx="-34" cy="6" r="18"/>
+      <circle cx="-12" cy="-8" r="24"/>
+      <circle cx="16" cy="-4" r="22"/>
+      <circle cx="36" cy="8" r="15"/>
+      <circle cx="0" cy="10" r="20"/>
+    </g>
+  </defs>
+  <use href="#cloud" transform="translate(250 42)"/>
+  <use href="#cloud" transform="translate(120 80) scale(.7)"/>
+  <use href="#cloud" transform="translate(370 100) scale(.55)"/>
+  <use href="#cloud" transform="translate(630 60) scale(.8)"/>
+  <use href="#cloud" transform="translate(500 34) scale(.9)"/>
+</svg>

@@ -1,0 +1,96 @@
+---
+// <living-farm>: whatever animals stand inside it nod, peck and look about
+// now and then, and hop with a grin and their call when tapped, with the game's own
+// motions. It rests while it's off the screen, in a hidden tab, with Reduce
+// Motion on, or once the visitor pauses the page's motion.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<living-farm class={className} aria-hidden="true">
+  <slot />
+</living-farm>
+
+<style>
+  living-farm {
+    display: block;
+  }
+</style>
+
+<script>
+  import { hop, idle, type MotionName } from "../scripts/farm-motion";
+  import { canMove, onMotionChange } from "../scripts/motion";
+  import { play } from "../scripts/sound";
+
+  class LivingFarm extends HTMLElement {
+    #visible = false;
+    #timer = 0;
+    #last?: HTMLElement;
+    #observer?: IntersectionObserver;
+    #life = new AbortController();
+
+    connectedCallback() {
+      this.#life = new AbortController();
+      const { signal } = this.#life;
+      this.addEventListener("click", this.#tapped, { signal });
+      document.addEventListener("visibilitychange", this.#update, { signal });
+      onMotionChange(this.#update, signal);
+      this.#observer = new IntersectionObserver(([entry]) => {
+        this.#visible = entry.isIntersecting;
+        this.#update();
+      });
+      this.#observer.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.#life.abort();
+      this.#observer?.disconnect();
+      clearTimeout(this.#timer);
+    }
+
+    #tapped = (event: Event) => {
+      const animal = (event.target as Element).closest<HTMLElement>(".animal");
+      if (!animal) return;
+      hop(animal, canMove());
+      play(animal.dataset.animal!);
+    };
+
+    #update = () => {
+      clearTimeout(this.#timer);
+      this.#timer = 0;
+      if (this.#visible && !document.hidden && canMove()) this.#wait();
+    };
+
+    #wait() {
+      this.#timer = window.setTimeout(
+        () => {
+          this.#moveOne();
+          this.#wait();
+        },
+        500 + 900 * Math.random(),
+      );
+    }
+
+    #moveOne() {
+      const free = [...this.querySelectorAll<HTMLElement>(".animal")].filter(
+        (animal) => {
+          const { left, right } = animal.getBoundingClientRect();
+          return (
+            animal !== this.#last &&
+            right > 0 &&
+            left < innerWidth &&
+            animal.getAnimations({ subtree: true }).length === 0
+          );
+        },
+      );
+      const animal = free[Math.floor(Math.random() * free.length)];
+      if (!animal) return;
+      this.#last = animal;
+      idle(animal, animal.dataset.motion as MotionName);
+    }
+  }
+
+  customElements.define("living-farm", LivingFarm);
+</script>

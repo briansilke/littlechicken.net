@@ -11,4 +11,9 @@ export default defineConfig({
   build: { format: "directory" },
   compressHTML: true,
   integrations: [sitemap()],
+  // Vite's CSS minifier (Lightning CSS) folds animation-timeline into the
+  // animation shorthand, which browsers reject, and drops the unprefixed
+  // backdrop-filter, so the styles ship as written. GitHub Pages compresses
+  // them on the way.
+  vite: { build: { cssMinify: false } },
 });
