@@ -174,6 +174,28 @@ test("an animal's card turns over to its rule and stays readable", async ({
   expect(results.violations).toEqual([]);
 });
 
+test("the whole animal shows on both sides of its card", async ({ page }) => {
+  await page.goto("/logic-farm/");
+  const pictures = await page.locator("flip-card i").evaluateAll((all) =>
+    all.map((picture) => {
+      const animal = getComputedStyle(picture, "::before");
+      return {
+        width: parseFloat(animal.width),
+        height: parseFloat(animal.height),
+        roomAcross: picture.clientWidth,
+        roomDown: picture.clientHeight,
+      };
+    }),
+  );
+  expect(pictures).toHaveLength(14);
+  for (const { width, height, roomAcross, roomDown } of pictures) {
+    expect(width).toBeGreaterThan(90);
+    expect(Math.abs(width - height)).toBeLessThan(1);
+    expect(width).toBeLessThanOrEqual(roomAcross + 1);
+    expect(height).toBeLessThanOrEqual(roomDown + 1);
+  }
+});
+
 test("the screens move along with the buttons", async ({ page }) => {
   await page.goto("/logic-farm/");
   const row = page.locator("screen-show .row");
