@@ -2,7 +2,8 @@
 name: Logic Farm
 tagline: A logic puzzle where every animal has its own rule.
 order: 1
-status: coming-soon
+status: available
+appStoreUrl: https://apps.apple.com/app/id6851040975
 platforms: iPhone and iPad
 supportEmail: logicfarm@littlechicken.net
 icon: ./icon.png
