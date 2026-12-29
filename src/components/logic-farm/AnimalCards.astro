@@ -87,7 +87,7 @@ const animals = [
   button {
     display: grid;
     width: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 5 / 7;
     padding: 0;
     border: 0;
     background: none;
@@ -172,15 +172,28 @@ const animals = [
   i {
     flex: 1;
     min-height: 5rem;
+    display: grid;
+    place-items: center;
+    container-type: size;
     border-radius: 1.1rem;
-    background:
-      var(--art) 0 50% / 200% auto no-repeat,
-      #ddefc4;
+    background: #ddefc4;
+  }
+
+  /* The largest square that fits, so the whole animal shows however much
+     room its rule leaves. Its picture holds two: happy, then worried. */
+  i::before {
+    content: "";
+    width: min(100cqw, 100cqh);
+    aspect-ratio: 1;
+    background: var(--art) 0 0 / 200% 100% no-repeat;
   }
 
   .worried {
+    background: #cfe6f5;
+  }
+
+  .worried::before {
     background-position-x: 100%;
-    background-color: #cfe6f5;
   }
 
   b {
