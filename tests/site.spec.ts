@@ -196,6 +196,15 @@ test("the whole animal shows on both sides of its card", async ({ page }) => {
   }
 });
 
+test("a page carries its styles, so one saved before a deploy still has them", async ({
+  page,
+}) => {
+  for (const path of ["/", "/logic-farm/", "/logic-farm/privacy/"]) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
+  }
+});
+
 test("the screens move along with the buttons", async ({ page }) => {
   await page.goto("/logic-farm/");
   const row = page.locator("screen-show .row");

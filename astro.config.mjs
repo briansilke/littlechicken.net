@@ -8,7 +8,10 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://littlechicken.net",
   trailingSlash: "always",
-  build: { format: "directory" },
+  // Styles go inside each page. In files of their own, whose names change with
+  // their content, a page a browser had saved from before a deploy asked for
+  // one that was gone, and showed without its styles.
+  build: { format: "directory", inlineStylesheets: "always" },
   compressHTML: true,
   integrations: [sitemap()],
   // Vite's CSS minifier (Lightning CSS) folds animation-timeline into the
