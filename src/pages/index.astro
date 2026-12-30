@@ -135,6 +135,7 @@ const order = [...animals].sort((a, b) => a.x - b.x);
     width: calc(2000 * var(--u));
     max-width: none;
     /* Its sky fades into the flat sky above it. */
+    -webkit-mask-image: linear-gradient(transparent, #000 25%);
     mask-image: linear-gradient(transparent, #000 25%);
   }
 
@@ -146,7 +147,8 @@ const order = [...animals].sort((a, b) => a.x - b.x);
   }
 
   .words > * {
-    margin-inline: auto;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .words a {
@@ -159,7 +161,8 @@ const order = [...animals].sort((a, b) => a.x - b.x);
 
   .words .lead {
     max-width: 38rem;
-    margin-block: 1.1rem 1.6rem;
+    margin-top: 1.1rem;
+    margin-bottom: 1.6rem;
     font-weight: 600;
   }
 
@@ -168,7 +171,8 @@ const order = [...animals].sort((a, b) => a.x - b.x);
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.9rem;
-    margin-block: 0 1.5rem;
+    margin-top: 0;
+    margin-bottom: 1.5rem;
   }
 
   .games {
@@ -226,7 +230,10 @@ const order = [...animals].sort((a, b) => a.x - b.x);
   h3 a::after {
     content: "";
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     border-radius: 2.5rem;
   }
 
@@ -283,7 +290,8 @@ const order = [...animals].sort((a, b) => a.x - b.x);
     align-items: center;
     gap: clamp(1.25rem, 4vw, 3rem);
     max-width: 52rem;
-    margin-inline: auto;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .maker-card p {

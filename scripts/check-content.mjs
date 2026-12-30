@@ -1,6 +1,8 @@
 // Checks the site's words and files before it's built:
 // - every game folder has index.md, privacy.md and support.md
 // - no copy uses the em dash (Little Chicken's house style)
+// - no style leans on CSS that Chrome 86 (2020) lacks, as visitors still use
+//   browsers that old and lost the animals to it
 // - app-ads.txt has at least one record line, as the IAB spec requires
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -24,9 +26,18 @@ async function* textFiles(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) yield* textFiles(path);
-    else if (/\.(md|astro|ts|mjs|txt|svg)$/.test(entry.name)) yield path;
+    else if (/\.(md|astro|css|ts|mjs|txt|svg)$/.test(entry.name)) yield path;
   }
 }
+
+// A line that only improves on an older one before it says so with "newer:".
+const newerCss = [
+  /^\s*aspect-ratio:/,
+  /^\s*inset:/,
+  /^\s*(margin|padding)-(inline|block):/,
+  /\dcq[wh]/,
+  /:is\(|:where\(|:has\(/,
+];
 
 for (const dir of ["src", "public", "scripts"]) {
   for await (const path of textFiles(join(root, dir))) {
@@ -34,6 +45,15 @@ for (const dir of ["src", "public", "scripts"]) {
     lines.forEach((line, i) => {
       if (line.includes("\u2014")) {
         problems.push(`${path.slice(root.length)}:${i + 1} uses an em dash`);
+      }
+      if (
+        /\.(astro|css)$/.test(path) &&
+        newerCss.some((css) => css.test(line)) &&
+        !lines[i - 1]?.includes("newer:")
+      ) {
+        problems.push(
+          `${path.slice(root.length)}:${i + 1} uses CSS older browsers lack`,
+        );
       }
     });
   }

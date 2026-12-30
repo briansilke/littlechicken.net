@@ -44,6 +44,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
   overflow-x: clip;
 }
 
@@ -63,9 +64,11 @@ a {
   text-decoration: none;
 }
 
-:is(p, li) > a:not([class]) {
+p > a:not([class]),
+li > a:not([class]) {
   padding: 0.05em 0.2em;
-  margin-inline: -0.1em;
+  margin-left: -0.1em;
+  margin-right: -0.1em;
   border-radius: 0.35em;
   background: linear-gradient(var(--marker), var(--marker)) 0 100% / 100% 42%
     no-repeat;
@@ -75,7 +78,8 @@ a {
   transition: background-size 0.25s;
 }
 
-:is(p, li) > a:not([class]):hover {
+p > a:not([class]):hover,
+li > a:not([class]):hover {
   background-size: 100% 100%;
 }
 
@@ -138,13 +142,16 @@ h3 {
 .wrap {
   width: 100%;
   max-width: 74rem;
-  margin-inline: auto;
-  padding-inline: clamp(1.1rem, 4vw, 2rem);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1.1rem, 4vw, 2rem);
+  padding-right: clamp(1.1rem, 4vw, 2rem);
 }
 
 .band {
   position: relative;
-  padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(5.5rem, 12vw, 10rem);
+  padding-top: clamp(3.5rem, 8vw, 6.5rem);
+  padding-bottom: clamp(5.5rem, 12vw, 10rem);
 }
 
 .intro {
@@ -206,7 +213,8 @@ h3 {
 
 .button.small {
   min-height: 2.9rem;
-  padding-inline: 1.3rem;
+  padding-left: 1.3rem;
+  padding-right: 1.3rem;
   font-size: 1.05rem;
 }
 
@@ -262,7 +270,7 @@ h3 {
   height: 0.45rem;
   border: solid currentColor;
   border-width: 2.5px 2.5px 0 0;
-  rotate: 45deg;
+  transform: rotate(45deg);
   transition: translate 0.2s;
 }
 

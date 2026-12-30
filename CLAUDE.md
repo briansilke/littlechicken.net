@@ -17,5 +17,6 @@ littlechicken.net: Little Chicken's games website (Brian Silke's games label). S
 - `public/apple-touch-icon.png` is rendered from `public/favicon.svg` by `node scripts/render-touch-icon.mjs`; run it after changing the mark (and `src/components/ChickMark.astro` to match).
 - Links end in a slash (`/logic-farm/privacy/`): GitHub Pages serves folders' `index.html` there without a redirect.
 - `astro.config.mjs` turns CSS minifying off: Vite's minifier breaks `animation-timeline` and drops the unprefixed `backdrop-filter` (a test checks both reach the browser).
+- The site works in browsers back to Chrome 86 (2020): a visitor on one lost every animal to `aspect-ratio` and container units. `npm run check:content` fails on the newer CSS that did it; anything newer only improves on a line that works without it. Test big layout changes in an old Chromium build.
 - Anything that moves asks `canMove()` (`src/scripts/motion.ts`), and CSS animations stop for `prefers-reduced-motion` and, if they never end, `[data-still]`. Pieces that rise on scrolling move but never fade, so text keeps its contrast.
 - `public/share.png` is a picture of the home page: run `node scripts/render-share-image.mjs` after changing the farm.
