@@ -217,7 +217,8 @@ const games = (await getCollection("games")).sort(
   }
 
   .reading {
-    padding-block: 1.5rem 5rem;
+    padding-top: 1.5rem;
+    padding-bottom: 5rem;
   }
 
   .site-footer {
@@ -258,9 +259,11 @@ const games = (await getCollection("games")).sort(
     margin: 0 0 0.4rem;
   }
 
-  .site-footer :global(:is(p, div) > a:not([class])) {
+  .site-footer :global(p > a:not([class])),
+  .site-footer :global(div > a:not([class])) {
     display: inline-block;
-    margin-inline: -0.75rem;
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
     padding: 0.3rem 0.75rem;
     border-radius: 999px;
     background: none;
@@ -270,7 +273,8 @@ const games = (await getCollection("games")).sort(
     transition: background 0.2s;
   }
 
-  .site-footer :global(:is(p, div) > a:not([class]):hover) {
+  .site-footer :global(p > a:not([class]):hover),
+  .site-footer :global(div > a:not([class]):hover) {
     background: rgb(255 255 255 / 0.16);
   }
 
@@ -284,7 +288,8 @@ const games = (await getCollection("games")).sort(
   }
 
   .site-footer :global(.game-links li > a:not([class])) {
-    margin-inline: -0.75rem;
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
     padding: 0.3rem 0.75rem;
     background: none;
     color: #fff;
@@ -332,7 +337,8 @@ const games = (await getCollection("games")).sort(
     }
 
     nav a {
-      padding-inline: 0.6rem;
+      padding-left: 0.6rem;
+      padding-right: 0.6rem;
       font-size: 1rem;
     }
 

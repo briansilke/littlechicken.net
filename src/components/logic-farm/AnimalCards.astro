@@ -87,7 +87,6 @@ const animals = [
   button {
     display: grid;
     width: 100%;
-    aspect-ratio: 5 / 7;
     padding: 0;
     border: 0;
     background: none;
@@ -135,13 +134,19 @@ const animals = [
     -webkit-backface-visibility: hidden;
   }
 
+  /* The back, with the longer words, sets the card's height, and the front
+     fills it: older browsers don't stretch a button's grid. */
+  flip-card:defined .front {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
   .back {
     transform: rotateY(180deg);
     background: #fff8e1;
-  }
-
-  flip-card:not(:defined) button {
-    aspect-ratio: auto;
   }
 
   flip-card:not(:defined) .back {
@@ -153,7 +158,10 @@ const animals = [
   .face::after {
     content: "";
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     border-radius: inherit;
     background: radial-gradient(
       circle at var(--mx, 50%) var(--my, 0%),
@@ -170,21 +178,20 @@ const animals = [
   }
 
   i {
-    flex: 1;
-    min-height: 5rem;
-    display: grid;
-    place-items: center;
-    container-type: size;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
     border-radius: 1.1rem;
     background: #ddefc4;
   }
 
-  /* The largest square that fits, so the whole animal shows however much
-     room its rule leaves. Its picture holds two: happy, then worried. */
+  /* A square as wide as the card, which the card's height follows, so the
+     whole animal always shows. Its picture holds two: happy, then worried.
+     The padding makes it square in browsers without aspect-ratio. */
   i::before {
     content: "";
-    width: min(100cqw, 100cqh);
-    aspect-ratio: 1;
+    width: 100%;
+    padding-top: 100%;
     background: var(--art) 0 0 / 200% 100% no-repeat;
   }
 

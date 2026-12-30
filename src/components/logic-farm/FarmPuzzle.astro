@@ -101,46 +101,51 @@ const style = tray
   }
 
   /* The picture is 5.2 cells across: 4 of board in a margin of 0.6. The
-     clues stand outside its frame, half a cell further out. */
+     clues stand outside its frame, half a cell further out. Everything on it
+     is a share of its width, as older browsers have no container units; only
+     the clues' type uses them, over a size that does without. */
   .play {
     container-type: inline-size;
   }
 
   .board {
-    --cell: calc(100cqw / 5.7);
     position: relative;
-    width: calc(5.2 * var(--cell));
-    height: calc(5.2 * var(--cell));
-    margin: calc(0.5 * var(--cell)) 0 0 calc(0.5 * var(--cell));
+    width: calc(100% * 5.2 / 5.7);
+    padding-top: calc(100% * 5.2 / 5.7);
+    margin: calc(100% * 0.5 / 5.7) 0 0 calc(100% * 0.5 / 5.7);
   }
 
   .board > :global(img) {
-    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
   }
 
   .clue {
     position: absolute;
-    left: calc((0.6 + var(--c)) * var(--cell) + 0.18 * var(--cell));
-    top: calc((0.6 + var(--r)) * var(--cell) + 0.18 * var(--cell));
-    width: calc(0.64 * var(--cell));
-    height: calc(0.64 * var(--cell));
+    left: calc((0.78 + var(--c)) * 100% / 5.2);
+    top: calc((0.78 + var(--r)) * 100% / 5.2);
+    width: calc(100% * 0.64 / 5.2);
+    height: calc(100% * 0.64 / 5.2);
     display: grid;
     place-items: center;
     border-radius: 50%;
-    font: 600 calc(0.4 * var(--cell)) / 1 var(--display);
+    font: 600 1.6rem / 1 var(--display);
+    /* newer: follows the board's width */
+    font-size: calc(40cqw / 5.7);
     transition:
       background 0.25s,
       color 0.25s;
   }
 
   .clue[style*="--c:-1"] {
-    translate: calc(-0.33 * var(--cell)) 0;
+    transform: translateX(calc(-100% * 0.33 / 0.64));
   }
 
   .clue[style*="--r:-1"] {
-    translate: 0 calc(-0.33 * var(--cell));
+    transform: translateY(calc(-100% * 0.33 / 0.64));
   }
 
   .clue:global(.met) {
@@ -155,7 +160,10 @@ const style = tray
 
   .cells {
     position: absolute;
-    inset: calc(0.6 * var(--cell));
+    top: calc(100% * 0.6 / 5.2);
+    left: calc(100% * 0.6 / 5.2);
+    right: calc(100% * 0.6 / 5.2);
+    bottom: calc(100% * 0.6 / 5.2);
     display: grid;
     grid-template: repeat(4, 1fr) / repeat(4, 1fr);
   }
@@ -183,7 +191,10 @@ const style = tray
   .cells button::before {
     content: "";
     position: absolute;
-    inset: -6%;
+    top: -6%;
+    right: -6%;
+    bottom: -6%;
+    left: -6%;
     background: var(--head) 0 0 / 300% 100% no-repeat;
     opacity: 0;
   }
@@ -255,7 +266,7 @@ const style = tray
   }
 
   .chip i {
-    aspect-ratio: 1;
+    height: 3.25rem;
     background: 0 0 / 300% 100% no-repeat;
   }
 

@@ -13,7 +13,7 @@ export function confetti(host: HTMLElement) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText =
-    "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5";
+    "position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5";
   host.append(canvas);
   const { width, height } = host.getBoundingClientRect();
   const scale = Math.min(devicePixelRatio, 2);
